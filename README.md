@@ -11,7 +11,7 @@ Based on the original historical documentary workflow by VideoExpress.ai, rewrit
 - A browser-capable agent that can follow the instructions in `SYSTEM_PROMPT.md`.
 - Accounts with generation access on:
   - [VideoExpress](https://app.videoexpress.ai/) for the intro, walkthrough scenes and timeline editing
-  - [fal.ai](https://fal.ai/) for Jolin's narration voice (Fish Audio or Jolin's saved voice model)
+  - [fal.ai](https://fal.ai/) for Jolin's narration voice (MiniMax speech-02-hd with Jolin's saved voice)
   - [TalkingPhotos.ai](https://talkingphotos.ai/) for the optional lip-sync intro
 - Sign in when prompted. The agent uses its visible built-in browser unless you allow another browser. It never types your passwords or API keys.
 
