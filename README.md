@@ -1,61 +1,83 @@
-# Historical Documentary Video Workflow
+# Product Tutorial & Presentation Video Workflow
 
-Create a documentary that explains **the history of a subject and how it was built**, using a photorealistic presenter introduction followed by animated watercolor scenes.
+Make step-by-step tutorial and presentation videos for our own products. Each video opens with a photorealistic intro by our presenter, **Jolin**, then walks a complete beginner through the product with animated explainer scenes and Jolin's narration.
+
+The first product is **ReportCard AI**, a bilingual (English + Chinese) student progress report writer for Singapore tutors.
+
+Based on the original historical documentary workflow by VideoExpress.ai, rewritten for product tutorials.
 
 ## Requirements
 
 - A browser-capable agent that can follow the instructions in `SYSTEM_PROMPT.md`.
-- Access to [VideoExpress](https://app.videoexpress.ai/) and [CloneVoice](https://app.clonevoice.ai/), with generation access available.
-- Sign in when prompted. The workflow uses the agent's visible built-in browser unless you authorize another browser.
+- Accounts with generation access on:
+  - [VideoExpress](https://app.videoexpress.ai/) for the intro, walkthrough scenes and timeline editing
+  - [fal.ai](https://fal.ai/) for Jolin's narration voice (MiniMax speech-02-hd with Jolin's saved voice)
+  - [TalkingPhotos.ai](https://talkingphotos.ai/) for the optional lip-sync intro
+- Sign in when prompted. The agent uses its visible built-in browser unless you allow another browser. It never types your passwords or API keys.
 
-This folder contains instructions for browser automation. It is not a standalone executable or a direct API workflow.
+This folder holds instructions for browser automation. It is not a standalone program or an API workflow.
 
 ## How to use
 
-1. Load `SYSTEM_PROMPT.md` as the instructions for your browser automation agent, or ask the agent to read and follow that file.
-2. Start the workflow. It asks four questions together:
+1. Load `SYSTEM_PROMPT.md` as the instructions for your browser automation agent, or ask the agent to read and follow it.
+2. Start the workflow. It asks six questions together:
 
    | Question | Default |
    |---|---|
-   | Idea/Script | Supply a historical topic or your own script |
-   | Character | Daniel Reed, a fictional male presenter with a calm American English voice |
+   | Product and topic/script | ReportCard AI, a general "how to use it" tutorial for beginners |
+   | Presenter | Jolin, 25, Eurasian Chinese, beige coat, Singapore English voice |
    | Ratio | Landscape 16:9; Vertical 9:16 is also supported |
    | Duration | 60 seconds total, up to 5 minutes |
+   | Walkthrough style | Real screen walkthrough; Illustrated and Whiteboard & Ink are also supported |
+   | Intro method | Title cards only for Real screen; VideoExpress native speech or TalkingPhotos.ai lip sync for the other styles |
 
 3. Reply with your choices. For example:
 
    ```text
-   Idea/Script: Explain the history of medieval London Bridge and how it was built.
-   Character: Keep the default.
+   Product and topic: ReportCard AI, how to write your first bilingual report.
+   Presenter: Keep Jolin.
    Ratio: Landscape.
    Duration: 120 seconds.
+   Walkthrough style: Real screen walkthrough.
+   Intro method: Title cards only.
    ```
 
-4. Let the agent complete generation and timeline assembly. It saves the project and clicks **Export Video**, then stops. It does not download the video.
+4. Let the agent finish generation and timeline assembly. It saves the project and clicks **Export Video**, then stops. It does not download the video.
 
 ## What it creates
 
-**Presenter intro — at least 20 seconds:** A character sheet establishes the presenter. The agent saves it to My AI Images, uses it as a consistent-character reference for a location scene, then generates speaking clips with the same voice description. The intro gives context and introduces the history and construction story.
+**Presenter intro, at least 20 seconds:** a character sheet sets Jolin's look. The agent saves it to My AI Images, uses it as a consistent-character reference for the intro scene, then makes speaking clips with the same voice description. With the TalkingPhotos.ai method, the intro uses Jolin's fal.ai voice, so it matches the narration.
 
-**Historical documentary:** Ethan Sterling narration is created in CloneVoice. Watercolor-and-ink visuals illustrate who, when and why, followed by materials, tools, transport and building methods. Clothing, equipment and architecture follow the subject's period and location.
+**Product walkthrough:** Jolin's narration from fal.ai covers what the product is, who it is for, each usage step in the real order of the app, the result, and a call to action. Scenes show a tutor using the app on a laptop or phone.
 
-**Active multi-shot clips:** Prompts use `Total duration` and timed `SHOT 1 / SHOT 2 / SHOT 3` sections, with hard cuts and distinct camera angles. Workers carry, pour, place, compact and build through connected actions. Asset IDs and internal labels stay out of generation text; subtitles and visible shot labels are not requested.
+**Three walkthrough styles:**
+- **Real screen walkthrough** (default): the live app recorded with sample data and a mocked AI reply, plus title cards, big captions and Jolin's narration. Template in `templates/realscreen/`.
+- **Illustrated**: clean flat vector explainer look in navy, gold, white and sky blue.
+- **Whiteboard & Ink:** hand-drawn marker explainer look. It reuses the Illustrated version's script, narration and scene list as its base.
+
+**Product facts stay true:** the agent reads the live product page first and uses the exact step names, field names, buttons and prices. It never invents features and never shows real full names, API keys or admin pages. Readable words go in editor captions, not in generated images.
+
+**Active multi-shot clips:** prompts use `Total duration` and timed `SHOT 1 / SHOT 2 / SHOT 3` sections with hard cuts and different camera angles. Each shot shows a clear action (click, type, choose, press) and the result on screen.
+
+## Adding a new product
+
+Add a Product Card for it in `SYSTEM_PROMPT.md` under **PRODUCT CARD**, using the ReportCard AI card as the template: what it is, who it is for, the problem it solves, live link, plans, the steps in order, privacy tips and the call to action.
 
 ## Audio and video timing
 
-The requested duration guides the initial script. Once narration is completed, it is reused unchanged: no repeated generation, audio cuts, silence trimming or speed changes to force a target runtime.
+The requested duration guides the first script. Once the narration is finished, it is reused unchanged: no repeated generation, audio cuts, silence trimming or speed changes to force a target length.
 
-The narration starts after the actual intro endpoint. Video coverage extends to the audio clip's right edge. To remove excess footage, the agent places the playhead at that edge, selects the last video clip, clicks **Cut**, and deletes only the excess right-hand video chunk. The final length therefore follows the completed audio plus intro and can differ slightly from the initial estimate.
+The narration starts after the real intro end point. Video coverage runs to the audio clip's right edge. To remove extra footage, the agent puts the playhead at that edge, selects the last video clip, clicks **Cut**, and deletes only the extra right-hand piece. The final length follows the finished audio plus intro, so it can differ a little from the first estimate.
 
 ## Working preferences
 
-- No routine audio/video playback QA or unrequested Share actions.
-- Presenter speech stays audible; documentary clip audio is muted beneath the narration.
-- Reuse completed assets when resuming a production.
-- Edit instructions in place; do not create timestamped backup prompts or unnecessary reports.
-- Generated visuals and voice consistency can vary. Review the saved result before publishing.
+- No routine audio or video playback QA and no unrequested Share actions.
+- Presenter speech stays audible; walkthrough clip audio is muted under the narration.
+- Reuse finished assets when resuming a production.
+- Edit instructions in place; no timestamped backup prompts or extra reports.
+- Generated visuals and voice can vary. Review the saved result before publishing.
 
 ## Files
 
-- [SYSTEM_PROMPT.md](SYSTEM_PROMPT.md) — instructions the automation agent follows.
-- `README.md` — this short usage guide.
+- [SYSTEM_PROMPT.md](SYSTEM_PROMPT.md): instructions the automation agent follows.
+- `README.md`: this short usage guide.
