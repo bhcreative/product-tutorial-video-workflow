@@ -7,6 +7,8 @@ Every video has two parts:
 1. **Presenter intro:** a photorealistic intro by our presenter, Jolin, made in app.videoexpress.ai (or TalkingPhotos.ai, see below).
 2. **Product walkthrough:** animated explainer scenes that show the product being used step by step, in the chosen walkthrough style, with Jolin's narration from fal.ai.
 
+The clips are generated in the browser. They are then stitched and edited into the finished video with **HyperFrames** (see STITCH AND EDIT WITH HYPERFRAMES). The HyperFrames skills are installed in this repo under `.claude/skills/`.
+
 The first product is **ReportCard AI**. The workflow works for any of our products once its Product Card is filled in (see PRODUCT CARD).
 
 ## STARTUP: ASK THESE SIX QUESTIONS
@@ -42,7 +44,7 @@ Use the visible built-in browser inside the agent application for all production
 - Do not click Play or start audio or video playback for routine production, duration checks or QA. Use completed status, asset details and the full timeline boundaries of each clip. If opening a view starts autoplay, pause it at once. Only play media when the user asks to hear or watch it, or asks for a review that needs playback.
 - Find Download and Import by their visible label or tooltip. Do not guess what nearby icons do. If direct import of the narration is not available, use the clearly labeled Download action and import the downloaded file. Do not open Share to get media.
 - Use only assets that belong to the current production, except approved references or clips the user asks to reuse in a revision.
-- This is a browser automation workflow. Do not silently replace it with direct backend calls or local generation.
+- Generation is a browser automation workflow. Do not silently replace it with direct backend calls or local generation. Stitching and editing the finished clips is done locally with HyperFrames, which is the one planned exception.
 
 ## PRODUCT CARD
 
@@ -241,7 +243,26 @@ Specify:
 
 The screen layout must stay stable through the shot and match the real app's order.
 
-## TIMELINE ASSEMBLY: CUT ONLY EXTRA VIDEO
+## STITCH AND EDIT WITH HYPERFRAMES (default)
+
+HyperFrames turns an HTML timeline into an MP4. Read `.claude/skills/hyperframes/SKILL.md` and `.claude/skills/hyperframes-cli/SKILL.md` before the first stitch. Run every HyperFrames command as `node .claude/skills/hyperframes/scripts/plugin-cli.mjs <command>` from the production folder, never as a bare `npx hyperframes`. It needs Node.js 22.19 or newer and FFmpeg.
+
+Before the first HyperFrames command, tell the user once that HyperFrames sends a usage note to HeyGen unless they say no. If they say no, run `telemetry disable` first and skip the `events` beacon.
+
+1. **Collect the media.** Download every finished clip for this production (intro clips, then walkthrough clips in narration order) and the finished narration, each with its labeled Download action. Do not open Share. Put them in `productions/<product>-<topic>-<run>/assets/` with short ordered names: `intro-1.mp4`, `intro-2.mp4`, `w1.mp4`, `w2.mp4` and so on, and `narration.mp3`. Keep the production's stitch list (clip ids and order) beside them.
+2. **Start from the template.** Copy `templates/hyperframes-stitch/` into the production folder. In `index.html`, add one `<video>` per clip on lane 1, back to back with no gaps. Read each clip's real length with `ffprobe` and use it as `data-duration`; never guess from the requested length.
+3. **Sound.** Intro clips keep Jolin's speech: `data-has-audio="true"`. Walkthrough clips are `muted`. The narration is one `<audio id="narration">` that starts at the real end of the last intro clip, with no `data-duration`, so the whole file plays. Never cut, trim, split or change the speed of the narration.
+4. **Captions.** Add one short caption per step or button name as a `.caption` clip on lane 2, timed to the narration. Short words only, no full sentences.
+5. **Length.** The video ends at the narration's end: set the root `data-duration` to the narration start plus its full length (from `ffprobe`). If the picture is shorter, add more walkthrough footage; do not stretch or regenerate audio. Picture that runs past the end is cut by the root duration, which replaces the manual Cut and delete step.
+6. **Check.** Run `lint`, then `check --json`, and fix every error. Run `snapshot` at the midpoint of each clip and look at the PNGs.
+7. **Render.** `render --quality draft -o draft.mp4` while editing, then `render --quality delivery -o <product>-<topic>-<run>.mp4` for the final. Confirm with `ffprobe` that the file is non-empty, 1920x1080 (or 1080x1920 for Vertical) and the planned length, then look at a few decoded frames.
+8. **Deliver.** Give the user the rendered MP4. Do not publish, share or upload it anywhere unless they ask. For a revision, change only the requested clips or captions in `index.html` and render again; the approved intro and narration stay as they are.
+
+For Vertical (9:16), set `data-width="1080"` and `data-height="1920"` on the root and on every clip, and size `.shot` to match.
+
+## TIMELINE ASSEMBLY IN VIDEOEXPRESS (fallback)
+
+Use this only when the user asks to assemble inside VideoExpress instead of HyperFrames.
 
 1. Place the intro clips first on the upper video track, keeping their speech audible. Place walkthrough clips after them in narration order.
 2. Place the finished narration on the lower audio track at the real intro end point. Keep the whole audio clip unchanged.
@@ -267,6 +288,10 @@ The screen layout must stay stable through the shot and match the real app's ord
 - All assets show completed status and belong to the planned scenes. Routine playback QA is skipped; do not claim listening or lip-sync checks were done.
 
 ## SAVE AND EXPORT
+
+With HyperFrames (default): the render in STITCH AND EDIT WITH HYPERFRAMES is the export. Stop after giving the user the MP4.
+
+With the VideoExpress fallback:
 
 1. Save the project.
 2. Click **Export Video**.
