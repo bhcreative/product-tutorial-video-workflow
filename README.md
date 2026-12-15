@@ -28,8 +28,8 @@ This folder holds instructions for browser automation. It is not a standalone pr
    | Presenter | Jolin, 25, Eurasian Chinese, beige coat, Singapore English voice |
    | Ratio | Landscape 16:9; Vertical 9:16 is also supported |
    | Duration | 60 seconds total, up to 5 minutes |
-   | Walkthrough style | Illustrated; Whiteboard & Ink is also supported |
-   | Intro method | VideoExpress native speech; TalkingPhotos.ai lip sync is also supported |
+   | Walkthrough style | Real screen walkthrough; Illustrated and Whiteboard & Ink are also supported |
+   | Intro method | Title cards only for Real screen; VideoExpress native speech or TalkingPhotos.ai lip sync for the other styles |
 
 3. Reply with your choices. For example:
 
@@ -38,8 +38,8 @@ This folder holds instructions for browser automation. It is not a standalone pr
    Presenter: Keep Jolin.
    Ratio: Landscape.
    Duration: 120 seconds.
-   Walkthrough style: Illustrated.
-   Intro method: TalkingPhotos.ai.
+   Walkthrough style: Real screen walkthrough.
+   Intro method: Title cards only.
    ```
 
 4. Let the agent finish generation and timeline assembly. It saves the project and clicks **Export Video**, then stops. It does not download the video.
@@ -50,8 +50,9 @@ This folder holds instructions for browser automation. It is not a standalone pr
 
 **Product walkthrough:** Jolin's narration from fal.ai covers what the product is, who it is for, each usage step in the real order of the app, the result, and a call to action. Scenes show a tutor using the app on a laptop or phone.
 
-**Two walkthrough styles:**
-- **Illustrated** (make this first): clean flat vector explainer look in navy, gold, white and sky blue.
+**Three walkthrough styles:**
+- **Real screen walkthrough** (default): the live app recorded with sample data and a mocked AI reply, plus title cards, big captions and Jolin's narration. Template in `templates/realscreen/`.
+- **Illustrated**: clean flat vector explainer look in navy, gold, white and sky blue.
 - **Whiteboard & Ink:** hand-drawn marker explainer look. It reuses the Illustrated version's script, narration and scene list as its base.
 
 **Product facts stay true:** the agent reads the live product page first and uses the exact step names, field names, buttons and prices. It never invents features and never shows real full names, API keys or admin pages. Readable words go in editor captions, not in generated images.
