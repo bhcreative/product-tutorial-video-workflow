@@ -1,0 +1,7 @@
+# HyperFrames work files and renders
+.hyperframes/
+productions/*/assets/*.mp4
+productions/*/assets/*.mp3
+productions/*/assets/*.wav
+productions/*/*.mp4
+node_modules/
